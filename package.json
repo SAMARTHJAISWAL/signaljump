@@ -1,0 +1,17 @@
+{
+  "name": "signaljump",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A 3D runner through Bengaluru traffic, from Silk Board to Majestic.",
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "dev": "node build.mjs --serve",
+    "test": "node --test test/*.test.js"
+  },
+  "devDependencies": {
+    "@fontsource/baloo-tamma-2": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "three": "^0.188.0"
+  }
+}
