@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { makeBoard, memory, cleanName } from '../server/scores.js';
-import { newRun, score, RULES, STEP } from '../src/run.js';
+import { newRun, replay, score, RULES, STEP } from '../src/run.js';
 import { play } from './play.js';
 
 const A = '11111111-1111-4111-8111-111111111111', B = '22222222-2222-4222-8222-222222222222';
@@ -47,7 +47,8 @@ test('made-up runs are turned away or earn only what they replay to', async () =
   assert.equal((await save(A, t, run))[0], 400, 'finished faster than time allows');
   wait(run);
   const still = await save(A, t, { log: [], steps: run.steps });
-  assert.ok(still[1].saved < 200, 'no key presses means an early crash');
+  assert.equal(still[1].saved, score(replay(t.seed, [], run.steps)), 'no key presses earns only what standing still earns');
+  assert.ok(still[1].saved < score(run));
   assert.equal((await save(B, t, run))[0], 400, 'someone else’s run');
   assert.equal((await save(A, { id: B }, run))[0], 410, 'unknown run');
   assert.equal((await save(A, t, run, { rules: 0 }))[0], 409);
