@@ -325,5 +325,5 @@ for (const b of document.querySelectorAll('.toboard')) b.onclick = openBoard;
 $('bclose').onclick = () => show(cameFrom);
 $('back').onclick = () => { carryOn(run); show('run'); };
 for (const b of document.querySelectorAll('.mute')) b.onclick = () => setMuted(!muted);
-if (demo) window.game = { get run() { return run; }, get mode() { return mode; }, get info() { return renderer.info.render; }, get ratio() { return ratio; }, skip(n) { while (run.at < n && run.state === 'run') { autopilot(run); step(run); } run.events.length = 0; for (let k = 0; k < 180; k++) { autopilot(run); step(run); } world.sync(run, true); } };
+if (demo) window.game = { get streets() { return [...world.streets].map(([i, s]) => ({ i, names: s.names, boards: s.boards })); }, get run() { return run; }, get mode() { return mode; }, get info() { return renderer.info.render; }, get ratio() { return ratio; }, skip(n) { while (run.at < n && run.state === 'run') { autopilot(run); step(run); } run.events.length = 0; for (let k = 0; k < 180; k++) { autopilot(run); step(run); } world.sync(run, true); } };
 boot();

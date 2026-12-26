@@ -20,7 +20,7 @@ Arrow keys or WASD. Space, P or Esc pauses. M mutes. On a phone, swipe.
 
 ## The route
 
-Silk Board, HSR Layout, 27th Main, Agara, Outer Ring Road, Marathahalli, Mahadevapura, Domlur, 100 Feet Road, Indiranagar. Each stop has its own local names on the shops: `LOCALS` in `src/textures.js` says who is where. The names are there because they are part of the city. They are in plain lettering, not logos, and none of these places is connected with the game.
+Silk Board, HSR Layout, 27th Main, Agara, Outer Ring Road, Marathahalli, Mahadevapura, Domlur, 100 Feet Road, Indiranagar. Each stop has its own local cafes, pubs, restaurants and offices, listed in `src/names.js`. A name appears once on the way out, never twice. The names are there because they are part of the city. They are in plain lettering, not logos, and none of these places is connected with the game.
 
 ## Leaderboard
 
