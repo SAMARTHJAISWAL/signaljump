@@ -17,6 +17,7 @@ const MOODS = [
   { top: '#4a9adf', low: '#dcecf2', sun: '#fff1d6', power: 3.5, fill: 1.2, night: 0, rain: 0, far: 190, at: [-0.34, 0.9, -0.36] },
   { top: '#4c93d2', low: '#e5edf0', sun: '#fff4dc', power: 3.2, fill: 1.25, night: 0, rain: 0, far: 185, at: [-0.3, 0.95, -0.2] },
   { top: '#66747f', low: '#a9b3b8', sun: '#cfd9e0', power: 1.3, fill: 1.35, night: 0.25, rain: 0.35, far: 140, at: [-0.2, 0.95, -0.2] },
+  { top: '#586673', low: '#c2a98f', sun: '#e6c9a4', power: 1.4, fill: 1.3, night: 0.4, rain: 0.55, far: 135, at: [-0.2, 0.95, -0.2] },
   { top: '#434f5b', low: '#83909a', sun: '#b7c6d2', power: 0.8, fill: 1.25, night: 0.5, rain: 1, far: 110, at: [-0.2, 0.95, -0.2] },
   { top: '#7b8fae', low: '#ffd09a', sun: '#ffc27a', power: 2.8, fill: 1.05, night: 0.2, rain: 0, far: 165, at: [0.4, 0.8, -0.42] },
   { top: '#5d6fa8', low: '#ff9d63', sun: '#ff9a54', power: 2.9, fill: 0.95, night: 0.45, rain: 0, far: 165, at: [0.42, 0.62, -0.62] },

@@ -2,7 +2,7 @@
 
 A 3D runner through Bengaluru traffic. You jumped the red light at Silk Board, so now you have to outrun the cop to Indiranagar, on foot.
 
-- 10 stops, from Silk Board to Indiranagar. Each stop has its own light: a clear morning, a cloudburst, sunset, night.
+- 11 stops, from Silk Board to Indiranagar. Each stop has its own light: a clear morning, a cloudburst, sunset, night.
 - Streets end in metro work, so you have to turn with the diversion.
 - Dodge autos, buses, cars, water tankers and scooters on the wrong side. Jump potholes, dug-up roads, barricades and cows. Slide under hanging cables and girders.
 - Trip once and the cop closes in. Trip again before you shake him off and you are caught.
@@ -20,7 +20,7 @@ Arrow keys or WASD. Space, P or Esc pauses. M mutes. On a phone, swipe.
 
 ## The route
 
-Silk Board, HSR Layout, 27th Main, Agara, Outer Ring Road, Marathahalli, Mahadevapura, Domlur, 100 Feet Road, Indiranagar. Each stop has its own local cafes, pubs, restaurants and offices, listed in `src/names.js`. A name appears once on the way out, never twice. The names are there because they are part of the city. They are in plain lettering, not logos, and none of these places is connected with the game.
+Silk Board, HSR Layout, 27th Main, Agara, Koramangala, Outer Ring Road, Marathahalli, Mahadevapura, Domlur, 100 Feet Road, Indiranagar. Each stop has its own local cafes, pubs, restaurants and offices, listed in `src/names.js`. A name appears once on the way out, never twice. The names are there because they are part of the city. They are in plain lettering, not logos, and none of these places is connected with the game.
 
 ## Leaderboard
 

@@ -3,12 +3,13 @@ export const LANE = 2.6;
 export const ROAD_HALF = 4.2;
 export const GANTRY = 30; // a stop's sign stands this far into its first street
 
-// Out through HSR, round the Outer Ring Road, and in by Domlur to Indiranagar.
+// Out through HSR and Koramangala, round the Outer Ring Road, and in by Domlur to Indiranagar.
 export const STOPS = [
   { en: 'Silk Board', kn: 'ಸಿಲ್ಕ್ ಬೋರ್ಡ್' },
   { en: 'HSR Layout', kn: 'ಎಚ್‌ಎಸ್‌ಆರ್ ಲೇಔಟ್' },
   { en: '27th Main, HSR', kn: '27ನೇ ಮುಖ್ಯರಸ್ತೆ' },
   { en: 'Agara', kn: 'ಅಗರ' },
+  { en: 'Koramangala', kn: 'ಕೋರಮಂಗಲ' },
   { en: 'Outer Ring Road', kn: 'ಹೊರ ವರ್ತುಲ ರಸ್ತೆ' },
   { en: 'Marathahalli', kn: 'ಮಾರತ್ತಹಳ್ಳಿ' },
   { en: 'Mahadevapura', kn: 'ಮಹದೇವಪುರ' },
