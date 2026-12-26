@@ -1,10 +1,11 @@
 import * as THREE from 'three';
 import { STOPS, LANE, LAST, KINDS, STREETS_PER_STOP, GANTRY, stopAt } from './course.js';
-import { newRun, press, step, score, seg, inTurnZone, carryOn, autopilot } from './run.js';
+import { newRun, press, step, STEP, score, seg, inTurnZone, carryOn, autopilot } from './run.js';
 import { makeWorld, place } from './world.js';
 import { figure, pose } from './models.js';
 import * as T from './textures.js';
 import * as sound from './audio.js';
+import { makeClient } from './board.js';
 
 const $ = (id) => document.getElementById(id);
 const params = new URLSearchParams(location.search);
@@ -26,6 +27,9 @@ const HOW = { // what stopped you, and how not to do it again
   cables: ['He caught you.', 'The hanging cables got you with the cop right behind. Slide under them.'],
 };
 
+const online = makeClient(store);
+const practice = demo || params.has('seed'); // a course you chose yourself does not count
+let ticket = null, spare = 0, savedBest = store.get('savedBest', 0);
 let renderer, scene, camera, world, runner, cop, run, mode = 'title', clock = 0, phase = 0, yaw = 0, shake = 0, copGap = 3, overAt = 0, muted = store.get('muted', false);
 let best = store.get('best', 0);
 const focus = new THREE.Vector3(), v = new THREE.Vector3(), camAt = new THREE.Vector3(), camLook = new THREE.Vector3();
@@ -45,17 +49,21 @@ async function boot() {
   runner = figure({ skin: '#8f5d3e', hair: '#1a1210', top: '#e4572e', legs: '#2d3d57', shoe: '#f2c230', pack: '#22384f', print: T.shirt() });
   cop = figure({ skin: '#7d4e33', hair: '#17110f', top: '#f7f7f3', legs: '#a88a58', shoe: '#2b1c14', hat: '#f7f7f3', tie: true });
   scene.add(runner.root, cop.root);
+  if (!practice) await Promise.race([online.fetchTicket(), new Promise((r) => setTimeout(r, 1500))]);
   fresh();
   resize();
   addEventListener('resize', resize);
   setMuted(muted);
   show('title');
+  if (!practice) online.read().then(() => { for (const b of document.querySelectorAll('.toboard')) b.hidden = false; }, () => {});
   requestAnimationFrame(loop);
   if (demo) begin();
 }
 
 function fresh() {
-  run = newRun(params.has('seed') ? +params.get('seed') : Math.floor(Math.random() * 1e9));
+  ticket = practice ? null : online.takeTicket();
+  spare = 0;
+  run = newRun(ticket ? ticket.seed : params.has('seed') ? +params.get('seed') : Math.floor(Math.random() * 1e9));
   if (world) { world.reset(); world.sync(run, true); }
   yaw = 0; phase = 0; copGap = 3; shake = 0;
   $('line').style.setProperty('--at', 0);
@@ -72,12 +80,12 @@ function resize() {
 
 function show(m) {
   mode = m; document.body.dataset.mode = m;
-  const main = { title: 'start', over: 'again', won: 'back', paused: 'resume' }[m];
+  const main = { title: 'start', over: 'again', won: 'back', paused: 'resume', board: 'bclose' }[m];
   if (main) $(main).focus({ preventScroll: true });
 }
 function begin() {
   if (!demo) sound.wake();
-  if (mode !== 'title') fresh();
+  if (mode !== 'title' || (!ticket && online.ready)) fresh();
   show('run');
   say('');
   sound.play('caught');
@@ -102,6 +110,48 @@ function finish() {
   $('oscore').textContent = s; $('obest').textContent = best; $('ocoins').textContent = run.coins;
   $('onew').hidden = !top;
   show('over');
+  offerSave('over');
+}
+
+// After a run worth keeping, ask for a name. Nothing is sent until they press Save.
+function offerSave(where) {
+  const form = document.querySelector(`#${where} form`), placed = document.querySelector(`#${where} .placed`);
+  placed.textContent = '';
+  form.hidden = !ticket || score(run) <= savedBest;
+  form.elements.name.value = store.get('name', '');
+  form.querySelector('.note').textContent = 'Everyone can see it.';
+  if (!practice && !online.ready) online.fetchTicket();
+}
+for (const form of document.querySelectorAll('form.save')) form.onsubmit = async (e) => {
+  e.preventDefault();
+  const note = form.querySelector('.note'), button = form.querySelector('button'), name = form.elements.name.value, kept = run;
+  if (button.disabled) return;
+  button.disabled = true; note.textContent = 'Saving…';
+  try {
+    const out = await online.save(ticket.id, name, kept);
+    store.set('name', name.trim());
+    savedBest = out.me.score; store.set('savedBest', savedBest);
+    if (run !== kept) return;
+    form.hidden = true;
+    form.parentElement.querySelector('.placed').textContent = `Saved. You’re number ${out.me.rank}.`;
+    form.parentElement.querySelector('.go').focus({ preventScroll: true });
+  } catch (err) { note.textContent = err.name === 'TimeoutError' || err instanceof TypeError ? 'Can’t reach the leaderboard. Try again.' : err.message; } finally { button.disabled = false; }
+};
+let cameFrom = 'title';
+async function openBoard() {
+  cameFrom = mode; show('board');
+  $('rows').replaceChildren(); $('bnote').textContent = 'Loading…';
+  try {
+    const { top, me } = await online.read();
+    $('bnote').textContent = !top.length ? 'Nobody yet. Be the first.' : me && me.rank > top.length ? `You’re number ${me.rank}, with ${me.score}.` : '';
+    $('rows').replaceChildren(...top.map((r, i) => {
+      const li = document.createElement('li'), n = document.createElement('i'), b = document.createElement('b'), small = document.createElement('small'), s = document.createElement('strong');
+      n.textContent = i + 1; b.textContent = r.name; s.textContent = r.score;
+      small.textContent = r.back ? 'Made it to Majestic' : `Got to ${STOPS[r.stop]?.en ?? 'Silk Board'}`;
+      b.append(small); li.append(n, b, s); li.classList.toggle('me', r.me);
+      return li;
+    }));
+  } catch (err) { $('bnote').textContent = 'Can’t reach the leaderboard. Try again later.'; }
 }
 
 const LEARN = { jump: ['↑', 'Jump'], slide: ['↓', 'Slide'], turn: ['', 'Turn'] };
@@ -145,6 +195,7 @@ function events() {
         $('wtime').textContent = `${Math.floor(run.time / 60)}:${String(Math.floor(run.time % 60)).padStart(2, '0')}`;
         $('wscore').textContent = sc; $('wcoins').textContent = run.coins;
         show('won');
+        offerSave('won');
       }
     }
     sound.play(e);
@@ -177,8 +228,8 @@ function loop(now) {
   if (mode === 'paused') return;
   clock += dt;
   if (mode === 'run') {
-    let left = dt;
-    while (left > 0 && run.state === 'run') { if (demo) autopilot(run); step(run, Math.min(left, 1 / 90)); left -= 1 / 90; }
+    spare += dt; // fixed steps, so the server's replay matches exactly
+    while (spare >= STEP && run.state === 'run') { if (demo) autopilot(run); step(run); spare -= STEP; }
     events();
     if (mode === 'run') { hud(); teach(); }
     if (clock > hornAt) { sound.horn(0.02 + Math.random() * 0.05); hornAt = clock + 1 + Math.random() * 3.5; }
@@ -188,7 +239,8 @@ function loop(now) {
 
   // the runner
   const running = run.state === 'run' && mode !== 'title';
-  place(run, run.s, run.x, focus);
+  const drawn = run.s + (mode === 'run' ? spare * run.speed : 0); // fill in between steps
+  place(run, drawn, run.x, focus);
   runner.root.position.copy(focus); runner.root.position.y = run.y;
   const heading = (-seg(run).heading * Math.PI) / 2;
   yaw += (heading - yaw) * (1 - Math.exp(-dt * 9));
@@ -208,7 +260,7 @@ function loop(now) {
   const goal = mode === 'title' ? 5 : run.state === 'dead' ? 1.15 : run.state === 'won' ? 14 : run.chase > 0 ? 2.1 : 10;
   copGap += (goal - copGap) * (1 - Math.exp(-dt * (goal < copGap ? 5 : 0.9)));
   const cx = mode === 'title' ? (camera.aspect > 1.1 ? -1.7 : -1.2) : run.state === 'dead' ? run.x + (run.x > 0 ? -0.75 : 0.75) : run.x * 0.75 - 0.75;
-  place(run, run.s - copGap, cx, v);
+  place(run, drawn - copGap, cx, v);
   cop.root.position.copy(v); cop.root.visible = copGap < 8 && run.state !== 'won';
   cop.root.rotation.y = mode === 'title' ? yaw - 0.15 : run.state === 'dead' ? yaw + (run.x > 0 ? -0.5 : 0.5) : yaw;
   pose(cop, mode === 'title' || (run.state === 'dead' && copGap < 2) ? 'stop' : 'run', mode === 'title' || run.state === 'dead' ? clock : phase * 0.96 + 1, soft);
@@ -250,7 +302,8 @@ function setMuted(m) {
 
 const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'up', KeyW: 'up', ArrowDown: 'down', KeyS: 'down' };
 addEventListener('keydown', (e) => {
-  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.metaKey || e.ctrlKey || e.altKey || e.target.matches?.('input')) return;
+  if (e.code === 'Escape' && mode === 'board') return show(cameFrom);
   if (e.code === 'KeyM') return setMuted(!muted);
   if (e.code === 'Escape' || e.code === 'KeyP' || (e.code === 'Space' && mode === 'run')) { e.preventDefault(); if (e.repeat) return; return mode === 'paused' ? resume() : pause(); }
   if (mode === 'run' && KEYS[e.code]) { e.preventDefault(); if (!e.repeat && !demo) press(run, KEYS[e.code]); }
@@ -268,7 +321,9 @@ for (const n of ['pointerup', 'pointercancel']) addEventListener(n, () => { touc
 document.addEventListener('visibilitychange', () => { if (document.hidden) { pause(); sound.hush(); } });
 $('start').onclick = begin; $('again').onclick = begin; $('fresh').onclick = begin;
 $('pause').onclick = pause; $('resume').onclick = resume; $('restart').onclick = begin;
+for (const b of document.querySelectorAll('.toboard')) b.onclick = openBoard;
+$('bclose').onclick = () => show(cameFrom);
 $('back').onclick = () => { carryOn(run); show('run'); };
 for (const b of document.querySelectorAll('.mute')) b.onclick = () => setMuted(!muted);
-if (demo) window.game = { get run() { return run; }, get mode() { return mode; }, get info() { return renderer.info.render; }, get ratio() { return ratio; }, skip(n) { while (run.at < n && run.state === 'run') { autopilot(run); step(run, 1 / 60); } run.events.length = 0; for (let k = 0; k < 90; k++) { autopilot(run); step(run, 1 / 60); } world.sync(run, true); } };
+if (demo) window.game = { get run() { return run; }, get mode() { return mode; }, get info() { return renderer.info.render; }, get ratio() { return ratio; }, skip(n) { while (run.at < n && run.state === 'run') { autopilot(run); step(run); } run.events.length = 0; for (let k = 0; k < 180; k++) { autopilot(run); step(run); } world.sync(run, true); } };
 boot();

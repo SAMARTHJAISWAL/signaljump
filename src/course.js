@@ -50,7 +50,8 @@ export function rng(seed) {
   };
 }
 
-export const speedAt = (dist) => 11 + 9.5 * (1 - Math.exp(-dist / 1900));
+// Plain arithmetic only: browsers disagree on the last digit of Math.exp, and the server replays every run.
+export const speedAt = (dist) => 11 + (11.5 * dist) / (dist + 1700);
 
 const VEHICLES = ['auto', 'auto', 'auto', 'car', 'car', 'bus', 'bus', 'tanker'];
 const LOW = ['pothole', 'pothole', 'barricade', 'cow'];
@@ -122,7 +123,7 @@ export function makeSegment(i, prev, seed) {
       const n = Math.max(6, Math.floor((len + 4) / 1.9));
       for (let c = 0; c < n; c++) {
         const cs = s - 4.5 + c * 1.9;
-        const y = over && kindHere ? 0.7 + 1.15 * Math.max(0, 1 - ((c - 2.6) / 2.9) ** 2) : 0.7;
+        const y = over && kindHere ? 0.7 + 1.15 * Math.max(0, 1 - ((c - 2.6) / 2.9) * ((c - 2.6) / 2.9)) : 0.7;
         if (kindHere && KINDS[kindHere.kind].act === 'slide' && Math.abs(cs - s) < 1.6) continue;
         if (cs > from - 8) items.push({ kind: 'coin', lane: safe, s: cs, y, id: `${i}c${items.length}` });
       }

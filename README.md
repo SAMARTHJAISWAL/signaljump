@@ -18,6 +18,14 @@ Stop names are real. The streets between them are invented, and distances are sh
 
 Arrow keys or WASD. Space, P or Esc pauses. M mutes. On a phone, swipe.
 
+## Leaderboard
+
+After a run you can save your score under a name. The browser sends the course number and the key presses, not the score: the server plays the run again and works the score out itself. It also checks that enough time has passed for the run to be real. This stops made-up scores, but not a bot that really plays.
+
+Each player keeps their best run. A random ID kept in the browser marks which row is yours. The database stores a hash of that ID, the name, the score and the furthest stop, plus short-lived run tickets and hashed-address counters that limit spam.
+
+It needs a Redis database with `KV_REST_API_URL` and `KV_REST_API_TOKEN` set. Without one, the game runs with no leaderboard. `npm run dev` uses a pretend one in memory. If you change `src/run.js` or `src/course.js` in a way that changes how a run plays out, raise `RULES` in `src/run.js`.
+
 ## Run it
 
 ```
@@ -34,6 +42,7 @@ Add `?demo` to watch it play itself, and `?seed=8` to get the same course every 
 - `src/course.js` lays out streets and obstacles, and always leaves a way through.
 - `src/run.js` is the game itself, with no graphics. The tests play 300 courses to Majestic and part of the way back.
 - `src/world.js`, `src/models.js`, `src/textures.js` build the city. All of it is made in code.
+- `server/` is the leaderboard. It becomes one Vercel function, `/api/scores`.
 - `src/audio.js` makes every sound and the music.
 
 Uses [three.js](https://threejs.org) (MIT) and [Baloo Tamma 2](https://fonts.google.com/specimen/Baloo+Tamma+2) (SIL Open Font License).

@@ -6,7 +6,7 @@ name: Deploy site
 on:
   push:
     branches: [main]
-    paths: ["src/**", "public/**", "test/**", "build.mjs", "package.json", "package-lock.json", ".github/workflows/pages.yml"]
+    paths: ["src/**", "server/**", "public/**", "test/**", "build.mjs", "package.json", "package-lock.json", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:

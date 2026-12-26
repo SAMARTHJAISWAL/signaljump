@@ -6,6 +6,8 @@ const JUMP = 8.9;
 const SLIDE = 0.68;
 const TURN_EARLY = 15;
 const TURN_LATE = 2.7;
+export const RULES = 1; // raise this whenever a change here or in course.js would alter a replay
+export const STEP = 1 / 120;
 export const CHASE = 6; // seconds the cop stays close after a trip
 const LANE_TIME = 0.16;
 
@@ -15,7 +17,7 @@ export function newRun(seed) {
   return {
     seed, segs, at: 0, s: 6, x: 0, lane: 0, from: 0, y: 0, vy: 0, slide: 0, dive: false, queued: 0,
     speed: speedAt(0), dist: 0, coins: 0, time: 0, chase: 3, coffee: 0, magnet: 0,
-    state: 'run', cause: null, reached: -1, taken: new Set(), moved: new Map(), smashed: new Set(), won: false, events: [],
+    state: 'run', cause: null, reached: -1, taken: new Set(), moved: new Map(), smashed: new Set(), won: false, events: [], steps: 0, log: [],
   };
 }
 
@@ -29,6 +31,7 @@ export function inTurnZone(run) {
 
 export function press(run, key) {
   if (run.state !== 'run') return;
+  run.log.push([run.steps, key[0]]);
   if (key === 'left' || key === 'right') {
     const d = key === 'left' ? -1 : 1;
     if (inTurnZone(run) && d === seg(run).turn) {
@@ -78,8 +81,9 @@ function turn(run) {
   run.events.push('turn');
 }
 
-export function step(run, dt) {
+export function step(run, dt = STEP) {
   if (run.state !== 'run') return;
+  run.steps++;
   run.time += dt;
   run.speed = speedAt(run.dist) * (run.coffee > 0 ? 1.3 : 1);
   const ds = run.speed * dt;
@@ -148,7 +152,23 @@ export function step(run, dt) {
 }
 
 export function carryOn(run) {
-  if (run.state === 'won') { run.state = 'run'; run.chase = 3; }
+  if (run.state === 'won') { run.log.push([run.steps, 'c']); run.state = 'run'; run.chase = 3; }
+}
+
+// Runs a recorded game again from its seed and key presses.
+const KEY = { l: 'left', r: 'right', u: 'up', d: 'down' };
+export function replay(seed, log, steps) {
+  const run = newRun(seed);
+  let i = 0;
+  for (;;) {
+    while (i < log.length && log[i][0] === run.steps) {
+      const key = log[i++][1];
+      if (key === 'c') carryOn(run); else press(run, KEY[key]);
+    }
+    if (run.state !== 'run' || run.steps >= steps) return run;
+    step(run);
+    run.events.length = 0;
+  }
 }
 
 // Plays the game by looking at what is ahead. Used by the tests, and by ?demo in the browser.

@@ -1,12 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { KINDS, LAST, STOPS, makeSegment, stopAt } from '../src/course.js';
-import { newRun, step, press, autopilot, carryOn, seg } from '../src/run.js';
+import { newRun, step, press } from '../src/run.js';
+import { play } from './play.js';
 
-const play = (run, seconds, drive = autopilot) => {
-  for (let t = 0; t < seconds && run.state === 'run'; t += 1 / 60) { drive(run); step(run, 1 / 60); }
-  return run;
-};
 const street = (obs) => {
   const run = newRun(1);
   run.segs[0] = { ...run.segs[0], obs: obs.map((o, i) => ({ id: `t${i}`, row: o.s, ...o })), items: [] };
@@ -28,18 +25,6 @@ test('every row leaves a lane you can get through', () => {
       prev = g;
     }
   }
-});
-
-test('the autopilot reaches Majestic and gets back on every one of 300 courses', () => {
-  const lost = [];
-  for (let seed = 0; seed < 300; seed++) {
-    const run = play(newRun(seed), 400);
-    if (run.state !== 'won') { lost.push([seed, run.state, run.cause, Math.round(run.dist)]); continue; }
-    carryOn(run);
-    play(run, 200);
-    if (run.state !== 'run') lost.push([seed, 'back', run.cause, Math.round(run.dist)]);
-  }
-  assert.deepEqual(lost, []);
 });
 
 test('doing nothing ends the run', () => {
