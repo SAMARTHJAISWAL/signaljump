@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Signal Jump</title>
+<meta name="description" content="Silk Board to Indiranagar through HSR, Koramangala and the Outer Ring Road, on foot, faster than the traffic. A 3D runner that plays in your browser.">
+<link rel="canonical" href="https://signaljump.vercel.app/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://signaljump.vercel.app/">
+<meta property="og:title" content="Signal Jump">
+<meta property="og:description" content="Silk Board to Indiranagar through HSR, Koramangala and the Outer Ring Road, on foot, faster than the traffic. A 3D runner that plays in your browser.">
+<meta property="og:image" content="https://signaljump.vercel.app/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A runner and a traffic cop on a Bengaluru street, with the title Signal Jump">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b6b3f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='18' y='2' width='28' height='60' rx='9' fill='%2317191b'/%3E%3Ccircle cx='32' cy='14' r='8' fill='%23ff2a1a'/%3E%3Ccircle cx='32' cy='32' r='8' fill='%23594711'/%3E%3Ccircle cx='32' cy='50' r='8' fill='%23134a27'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="game.css">
+</head>
+<body data-mode="loading">
+<canvas id="view" aria-label="Game view"></canvas>
+
+<div id="hud">
+  <div id="next"><b id="nkn" lang="kn"></b><span id="nen"></span><i id="nm"></i></div>
+  <div id="line" aria-hidden="true"><i></i></div>
+  <div id="nums"><b id="score" aria-label="Score">0</b><span aria-label="Coins" id="coins">0</span></div>
+  <button id="pause" aria-label="Pause">II</button>
+</div>
+<div id="say" role="status"></div>
+<div id="hint"></div>
+
+<main id="title" class="screen">
+  <h1><span lang="kn">ಸಿಗ್ನಲ್ ಜಂಪ್</span>Signal Jump</h1>
+  <p>You jumped the red light at Silk Board. Outrun the cop through HSR and Koramangala to Indiranagar, on foot. It’s faster than the traffic.</p>
+  <button id="start" class="go">Run</button>
+  <p class="keys"><kbd>←</kbd><kbd>→</kbd> change lane and turn <kbd>↑</kbd> jump <kbd>↓</kbd> slide</p>
+  <p class="swipes">Swipe left or right to change lane and turn, up to jump, down to slide.</p>
+  <div class="row"><button class="toboard plain" hidden>Leaderboard</button><button class="mute plain"></button></div>
+</main>
+
+<section id="over" class="screen" role="dialog" aria-labelledby="ohead">
+  <h2 id="ohead"></h2>
+  <p id="otip"></p>
+  <dl>
+    <div><dt>Got to</dt><dd><span id="ostop"></span> <small id="ostopkn" lang="kn"></small></dd></div>
+    <div><dt>Score <em id="onew" hidden>new best</em></dt><dd id="oscore"></dd></div>
+    <div><dt>Best</dt><dd id="obest"></dd></div>
+    <div><dt>Coins</dt><dd id="ocoins"></dd></div>
+  </dl>
+  <form class="save" hidden>
+    <label for="n1">Your name on the leaderboard</label>
+    <div><input id="n1" name="name" maxlength="16" autocomplete="nickname" spellcheck="false" required><button class="plain">Save score</button></div>
+    <p class="note" role="status">Everyone can see it.</p>
+  </form>
+  <p class="placed" role="status"></p>
+  <button id="again" class="go">Run again</button>
+  <button class="toboard plain" hidden>Leaderboard</button>
+</section>
+
+<section id="won" class="screen" role="dialog" aria-labelledby="whead">
+  <h2 id="whead"><span lang="kn">ಇಂದಿರಾನಗರ</span>You made it to Indiranagar.</h2>
+  <p>Your bus is still at Silk Board.</p>
+  <dl>
+    <div><dt>Time</dt><dd id="wtime"></dd></div>
+    <div><dt>Score</dt><dd id="wscore"></dd></div>
+    <div><dt>Coins</dt><dd id="wcoins"></dd></div>
+  </dl>
+  <form class="save" hidden>
+    <label for="n2">Your name on the leaderboard</label>
+    <div><input id="n2" name="name" maxlength="16" autocomplete="nickname" spellcheck="false" required><button class="plain">Save score</button></div>
+    <p class="note" role="status">Everyone can see it.</p>
+  </form>
+  <p class="placed" role="status"></p>
+  <button id="back" class="go">Run back</button>
+  <button id="fresh" class="plain">Start again</button>
+</section>
+
+<section id="board" class="screen" role="dialog" aria-labelledby="bhead">
+  <h2 id="bhead">Leaderboard</h2>
+  <p id="bnote" role="status"></p>
+  <ol id="rows"></ol>
+  <button id="bclose" class="go">Back</button>
+</section>
+
+<section id="paused" class="screen" role="dialog" aria-labelledby="phead">
+  <h2 id="phead">Paused</h2>
+  <button id="resume" class="go">Carry on</button>
+  <button id="restart" class="plain">Start again</button>
+  <button class="mute plain"></button>
+</section>
+<p id="nogl">This game needs WebGL, and this browser has it turned off. Try a different browser.</p>
+<p id="loading">Waiting at the signal…</p>
+<script type="module" src="game.js"></script>
+</body>
+</html>
