@@ -3,22 +3,23 @@ export const LANE = 2.6;
 export const ROAD_HALF = 4.2;
 export const GANTRY = 30; // a stop's sign stands this far into its first street
 
+// Out through HSR, round the Outer Ring Road, and in by Domlur to Indiranagar.
 export const STOPS = [
   { en: 'Silk Board', kn: 'ಸಿಲ್ಕ್ ಬೋರ್ಡ್' },
-  { en: 'Madiwala', kn: 'ಮಡಿವಾಳ' },
-  { en: 'Koramangala', kn: 'ಕೋರಮಂಗಲ' },
-  { en: 'Dairy Circle', kn: 'ಡೈರಿ ಸರ್ಕಲ್' },
-  { en: 'Wilson Garden', kn: 'ವಿಲ್ಸನ್ ಗಾರ್ಡನ್' },
-  { en: 'Shanthinagar', kn: 'ಶಾಂತಿನಗರ' },
-  { en: 'Richmond Circle', kn: 'ರಿಚ್ಮಂಡ್ ಸರ್ಕಲ್' },
-  { en: 'Corporation Circle', kn: 'ಕಾರ್ಪೊರೇಷನ್ ಸರ್ಕಲ್' },
-  { en: 'Mysore Bank Circle', kn: 'ಮೈಸೂರು ಬ್ಯಾಂಕ್ ಸರ್ಕಲ್' },
-  { en: 'Majestic', kn: 'ಮೆಜೆಸ್ಟಿಕ್' },
+  { en: 'HSR Layout', kn: 'ಎಚ್‌ಎಸ್‌ಆರ್ ಲೇಔಟ್' },
+  { en: '27th Main, HSR', kn: '27ನೇ ಮುಖ್ಯರಸ್ತೆ' },
+  { en: 'Agara', kn: 'ಅಗರ' },
+  { en: 'Outer Ring Road', kn: 'ಹೊರ ವರ್ತುಲ ರಸ್ತೆ' },
+  { en: 'Marathahalli', kn: 'ಮಾರತ್ತಹಳ್ಳಿ' },
+  { en: 'Mahadevapura', kn: 'ಮಹದೇವಪುರ' },
+  { en: 'Domlur', kn: 'ದೊಮ್ಮಲೂರು' },
+  { en: '100 Feet Road', kn: '100 ಅಡಿ ರಸ್ತೆ' },
+  { en: 'Indiranagar', kn: 'ಇಂದಿರಾನಗರ' },
 ];
 export const LAST = STOPS.length - 1;
 export const STREETS_PER_STOP = 2;
 
-// Past Majestic the route runs back the way it came, and so on for ever.
+// Past Indiranagar the route runs back the way it came, and so on for ever.
 export function stopAt(n) {
   const k = n % (2 * LAST);
   return k <= LAST ? k : 2 * LAST - k;

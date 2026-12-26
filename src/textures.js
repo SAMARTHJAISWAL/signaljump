@@ -138,26 +138,53 @@ const SHOPS = [
   ['ಹೂವು', 'FLOWERS', '#be185d', '#fff1c9'], ['ಎಳನೀರು', 'TENDER COCONUT', '#3f8f3a', '#ffffff'],
   ['ಪಿಜಿ', 'PG FOR GENTS', '#ffffff', '#1e3a8a'], ['ದೋಸೆ', 'DOSA CORNER', '#e2701b', '#fff7e0'],
   ['ರೇಷ್ಮೆ ಸೀರೆ', 'SILK SAREES', '#6b1a4b', '#ffd98a'], ['ಜೆರಾಕ್ಸ್', 'XEROX', '#0f766e', '#ffffff'],
+  // Places people know. Plain lettering in our own colours, never anyone's logo. Last entry: which stock is on show.
+  ['ಇರಾನಿ ಎಸ್‌ಟಿಡಿ ಟೀ', 'IRANI STD TEA', '#7a3b12', '#ffe7b0', 3], ['ಆಶಾ ಟಿಫಿನ್ಸ್', 'ASHA TIFFINS', '#fff3cf', '#a3201a', 0],
+  ['ಎಚ್‌ಎಸ್‌ಆರ್ ಹೈ ಸ್ಟ್ರೀಟ್', 'HSR HIGH STREET', '#16202c', '#ffd35c', 9], ['ನಿಫ್ಟ್ ಬೆಂಗಳೂರು', 'NIFT BENGALURU', '#f4f1ea', '#22222a', 10],
+  ['ಕಾರ್ನರ್ ಹೌಸ್', 'CORNER HOUSE', '#8e1f3d', '#fff1dc', 12], ['ಕ್ಯಾಲಿಫೋರ್ನಿಯಾ ಬರಿಟೋ', 'CALIFORNIA BURRITO', '#e8a416', '#3a1d0c', 9],
+  ['ನ್ಯಾಚುರಲ್ಸ್', 'NATURALS', '#2f7d3b', '#fffbe0', 12], ['ಥರ್ಡ್ ವೇವ್ ಕಾಫಿ', 'THIRD WAVE COFFEE', '#1f4e5f', '#f8ead2', 3],
+  ['ಬಿಡಿಎ ಕಾಂಪ್ಲೆಕ್ಸ್', 'BDA COMPLEX', '#1e4f9c', '#ffffff', 11], ['ರಾಮೇಶ್ವರಂ ಕೆಫೆ', 'RAMESHWARAM CAFE', '#f0b429', '#5b1410', 0],
+  ['ಟಾಯ್ಟ್', 'TOIT', '#20342b', '#f6d488', 9], ['ಎಂಟಿಆರ್', 'MTR', '#a81e22', '#ffffff', 0],
+  ['ಗ್ಲೆನ್ಸ್ ಬೇಕ್‌ಹೌಸ್', 'GLEN’S BAKEHOUSE', '#c8475c', '#fff6ea', 1], ['ನಾಗಾರ್ಜುನ', 'NAGARJUNA', '#14613b', '#ffe79a', 0],
+  ['ಇಕೋಸ್ಪೇಸ್', 'ECOSPACE', '#33475b', '#e6f2f7', 13], ['ಫ್ಯಾಕ್ಟರಿ ಔಟ್‌ಲೆಟ್', 'FACTORY OUTLET', '#d9381e', '#fff200', 10],
+  ['ಫೀನಿಕ್ಸ್ ಮಾರ್ಕೆಟ್‌ಸಿಟಿ', 'PHOENIX MARKETCITY', '#3d2352', '#ffe1c2', 13], ['ಗಾಲ್ಫ್ ಲಿಂಕ್ಸ್', 'EMBASSY GOLF LINKS', '#e9efe3', '#1f5a34', 13],
+  ['ನಮ್ಮ ಮೆಟ್ರೋ', 'METRO STATION', '#6b2c91', '#ffffff', 13], ['ಪಾನಿ ಪುರಿ', 'PANI PURI', '#0e7a86', '#fff3b8', 0],
 ];
-export const SHOP_COLS = 4, SHOP_ROWS = 3;
+export const EVERYDAY = 12; // shops before this one could be on any street
+const [TEA, ASHA, HIGH, NIFT, CORNER, BURRITO, NATURALS, WAVE, BDA, RAMESHWARAM, TOIT, MTR, GLENS, NAGARJUNA, ECOSPACE, OUTLET, PHOENIX, GOLF, METRO, PURI] = Array.from({ length: 20 }, (_, i) => EVERYDAY + i);
+// Who is on the street at each stop, in STOPS order.
+export const LOCALS = [
+  [TEA, ASHA, BURRITO, BDA],
+  [ASHA, TEA, CORNER, HIGH, WAVE, NATURALS, BDA, BURRITO],
+  [NIFT, CORNER, HIGH, BURRITO, TEA, NATURALS, PURI, WAVE, ASHA],
+  [TEA, NATURALS, BDA, ASHA, BURRITO],
+  [ECOSPACE, BURRITO, NAGARJUNA, WAVE],
+  [OUTLET, NAGARJUNA, PURI, OUTLET, BURRITO],
+  [PHOENIX, METRO, WAVE, BURRITO],
+  [GOLF, TEA, BURRITO, PURI],
+  [TOIT, MTR, NAGARJUNA, CORNER, WAVE, BURRITO, GLENS],
+  [RAMESHWARAM, CORNER, GLENS, NATURALS, TOIT, METRO, MTR, WAVE],
+];
+export const SHOP_COLS = 4, SHOP_ROWS = 8;
 export function shops() {
   const W = 512, H = 384;
-  const paint = (night) => canvas(W * SHOP_COLS, H * SHOP_ROWS, (g) => {
+  const paint = (night, k) => canvas(W * SHOP_COLS * k, H * SHOP_ROWS * k, (g) => {
+    g.scale(k, k);
     g.fillStyle = '#000'; g.fillRect(0, 0, W * SHOP_COLS, H * SHOP_ROWS);
-    SHOPS.forEach(([kn, en, bg, fg], i) => {
+    SHOPS.forEach(([kn, en, bg, fg, like], i) => {
       g.save(); g.translate((i % SHOP_COLS) * W, Math.floor(i / SHOP_COLS) * H);
       g.beginPath(); g.rect(0, 0, W, H); g.clip();
       if (!night) {
         g.fillStyle = '#8d8175'; g.fillRect(0, 0, W, H);
       }
-      const shut = i === 8 || i === 5;
+      const look = like ?? i, shut = i === 8 || i === 5;
       const grad = g.createLinearGradient(0, 130, 0, H);
       grad.addColorStop(0, night ? '#ffe0a0' : '#5b4634'); grad.addColorStop(1, night ? '#a06a30' : '#2a211c');
       if (!(night && shut)) { g.fillStyle = grad; g.fillRect(24, 128, W - 48, H - 128); }
       if (shut) {
         if (!night) for (let y = 128; y < H; y += 10) { g.fillStyle = y % 20 ? '#8fa0a6' : '#75868c'; g.fillRect(24, y, W - 48, 10); }
       } else {
-        stock(g, i, night, W, H);
+        stock(g, look, night, W, H);
         g.fillStyle = night ? '#c98f4a' : '#b98d5c'; g.fillRect(24, 322, W * 0.56, H - 322);
       }
       g.globalAlpha = night ? 0.8 : 1;
@@ -167,7 +194,25 @@ export function shops() {
       g.restore();
     });
   });
-  return { map: tex(paint(false), false), glow: tex(paint(true), false) };
+  return { map: tex(paint(false, 1), false), glow: tex(paint(true, 0.5), false) };
+}
+
+// The same names on boards that stick out over the footpath, where a runner can read them.
+export const BOARD_COLS = 4, BOARD_ROWS = 5;
+export function hangingBoards() {
+  const W = 512, H = 256;
+  return tex(canvas(W * BOARD_COLS, H * BOARD_ROWS, (g) => {
+    SHOPS.slice(EVERYDAY).forEach(([kn, en, bg, fg], i) => {
+      g.save(); g.translate((i % BOARD_COLS) * W, Math.floor(i / BOARD_COLS) * H);
+      g.fillStyle = bg; g.fillRect(0, 0, W, H);
+      g.strokeStyle = fg; g.lineWidth = 7; g.strokeRect(13, 13, W - 26, H - 26);
+      const words = en.split(' '), two = en.length > 11 && words.length > 1;
+      const lines = two ? [words.slice(0, -1).join(' '), words.at(-1)] : [en];
+      text(g, kn, W / 2, two ? 58 : 76, two ? 50 : 64, fg, W - 60, 700);
+      lines.forEach((l, k) => text(g, l, W / 2, two ? 126 + k * 72 : 172, two ? 78 : 104, fg, W - 56));
+      g.restore();
+    });
+  }), false);
 }
 
 // What each shop has on show, so the street does not repeat itself.
@@ -189,6 +234,12 @@ function stock(g, i, night, W, H) {
     for (let y = 0; y < 5; y++) for (let x = 0; x < 11 - (y % 2); x++) { hue(92 + r() * 16, 48, 36 + r() * 14); dot(60 + x * 39 + (y % 2) * 19, 196 + y * 32, 21); }
   } else if (i === 10) { // saris
     for (let x = 40; x < W - 50; x += 41) { const h = [330, 20, 280, 160, 45, 355][Math.floor(r() * 6)]; hue(h, 65, 42); g.fillRect(x, 136, 37, 182); hue(46, 85, 58); g.fillRect(x, 292, 37, 13); g.fillRect(x + 31, 136, 4, 182); }
+  } else if (i === 12) { // ice cream: tubs under glass, cones above
+    hue(200, 30, 86); g.fillRect(40, 226, W - 80, 92);
+    for (let y = 0; y < 2; y++) for (let x = 0; x < 8; x++) { hue([340, 28, 95, 45, 15, 275][Math.floor(r() * 6)], 62, 66); g.beginPath(); g.ellipse(76 + x * 51, 252 + y * 40, 22, 14, 0, 0, 7); g.fill(); }
+    for (let x = 0; x < 7; x++) { g.fillStyle = '#d99a4e'; g.beginPath(); g.moveTo(70 + x * 60, 176); g.lineTo(102 + x * 60, 176); g.lineTo(86 + x * 60, 216); g.fill(); hue([340, 28, 95, 45][x % 4], 65, 70); dot(86 + x * 60, 166, 18); }
+  } else if (i === 13) { // a glass lobby
+    for (let x = 0; x < 4; x++) { hue(200, 32, 58 + x * 4); g.fillRect(36 + x * 112, 140, 104, 178); g.fillStyle = 'rgba(255,255,255,.35)'; g.beginPath(); g.moveTo(50 + x * 112, 318); g.lineTo(90 + x * 112, 140); g.lineTo(112 + x * 112, 140); g.lineTo(72 + x * 112, 318); g.fill(); }
   } else { // medicines, paper
     for (let y = 0; y < 3; y++) { plank(196 + y * 48); for (let x = 40; x < W - 50; x += 21) { hue([200, 150, 0, 40][Math.floor(r() * 4)], i === 11 ? 10 : 45, 62 + r() * 22); const q = 16 + r() * 20; g.fillRect(x, 196 + y * 48 - q, 17, q); } }
   }
@@ -223,7 +274,7 @@ export function diversion(turn) {
 export function busBack() {
   return sign(512, 128, (g, w, h) => {
     g.fillStyle = '#121212'; g.fillRect(0, 0, w, h);
-    text(g, '500-K  ಮೆಜೆಸ್ಟಿಕ್', w / 2, 70, 66, '#ffae2b', w - 30);
+    text(g, '500-D  ಸಿಲ್ಕ್ ಬೋರ್ಡ್', w / 2, 70, 66, '#ffae2b', w - 30);
   });
 }
 export function barricade() {

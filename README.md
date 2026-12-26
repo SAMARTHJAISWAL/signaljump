@@ -1,8 +1,8 @@
 # Signal Jump
 
-A 3D runner through Bengaluru traffic. You jumped the red light at Silk Board, so now you have to outrun the cop to Majestic, on foot.
+A 3D runner through Bengaluru traffic. You jumped the red light at Silk Board, so now you have to outrun the cop to Indiranagar, on foot.
 
-- 10 stops, from Silk Board to Majestic. Each stop has its own light: a clear morning, a cloudburst, sunset, night.
+- 10 stops, from Silk Board to Indiranagar. Each stop has its own light: a clear morning, a cloudburst, sunset, night.
 - Streets end in metro work, so you have to turn with the diversion.
 - Dodge autos, buses, cars, water tankers and scooters on the wrong side. Jump potholes, dug-up roads, barricades and cows. Slide under hanging cables and girders.
 - Trip once and the cop closes in. Trip again before you shake him off and you are caught.
@@ -17,6 +17,10 @@ Stop names are real. The streets between them are invented, and distances are sh
 ## Controls
 
 Arrow keys or WASD. Space, P or Esc pauses. M mutes. On a phone, swipe.
+
+## The route
+
+Silk Board, HSR Layout, 27th Main, Agara, Outer Ring Road, Marathahalli, Mahadevapura, Domlur, 100 Feet Road, Indiranagar. Each stop has its own local names on the shops: `LOCALS` in `src/textures.js` says who is where. The names are there because they are part of the city. They are in plain lettering, not logos, and none of these places is connected with the game.
 
 ## Leaderboard
 
@@ -40,7 +44,7 @@ Add `?demo` to watch it play itself, and `?seed=8` to get the same course every 
 ## How it fits together
 
 - `src/course.js` lays out streets and obstacles, and always leaves a way through.
-- `src/run.js` is the game itself, with no graphics. The tests play 300 courses to Majestic and part of the way back.
+- `src/run.js` is the game itself, with no graphics. The tests play 300 courses to Indiranagar and part of the way back.
 - `src/world.js`, `src/models.js`, `src/textures.js` build the city. All of it is made in code.
 - `server/` is the leaderboard. It becomes one Vercel function, `/api/scores`.
 - `src/audio.js` makes every sound and the music.

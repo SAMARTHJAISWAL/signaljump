@@ -9,7 +9,7 @@ export const play = (run, seconds, drive = autopilot) => {
 
 // 300 courses, split over three files so they run side by side.
 export function courses(from, to) {
-  test(`the autopilot reaches Majestic and gets back on courses ${from} to ${to - 1}`, () => {
+  test(`the autopilot reaches Indiranagar and gets back on courses ${from} to ${to - 1}`, () => {
     const lost = [];
     for (let seed = from; seed < to; seed++) {
       const run = play(newRun(seed), 400);

@@ -73,8 +73,8 @@ test('coffee takes you through a bus', () => {
   assert.equal(play(run, 5, idle).state, 'run');
 });
 
-test('the route goes out to Majestic and back', () => {
-  assert.equal(STOPS[stopAt(LAST)].en, 'Majestic');
+test('the route goes out to Indiranagar and back', () => {
+  assert.equal(STOPS[stopAt(LAST)].en, 'Indiranagar');
   assert.equal(stopAt(LAST + 1), LAST - 1);
   assert.equal(stopAt(2 * LAST), 0);
 });

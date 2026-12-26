@@ -1,7 +1,7 @@
 // Builds the streets, the sky and the weather around the run.
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
-import { KINDS, LANE, ROAD_HALF, GANTRY, STOPS, LAST, STREETS_PER_STOP, rng } from './course.js';
+import { KINDS, LANE, ROAD_HALF, GANTRY, STOPS, LAST, STREETS_PER_STOP, stopAt, rng } from './course.js';
 import { obstacleS } from './run.js';
 import * as T from './textures.js';
 import * as M from './models.js';
@@ -10,7 +10,7 @@ const FOOT = 2.8; // footpath width
 const FACE = ROAD_HALF + FOOT; // where the buildings start
 const DEPTH = 11;
 
-// One look per stop, blended as you go: a morning start, a cloudburst, and Majestic after dark.
+// One look per stop, blended as you go: a morning start, a cloudburst, and Indiranagar after dark.
 const MOODS = [
   { top: '#5fa3d6', low: '#ffe2b8', sun: '#ffe0ad', power: 3.3, fill: 1.15, night: 0, rain: 0, far: 175, at: [-0.38, 0.86, -0.42] },
   { top: '#4a9adf', low: '#dcecf2', sun: '#fff1d6', power: 3.5, fill: 1.2, night: 0, rain: 0, far: 190, at: [-0.34, 0.9, -0.36] },
@@ -26,12 +26,13 @@ const MOODS = [
 
 export function makeWorld(scene, renderer) {
   M.buildKits();
-  const roadMap = T.road(), paveMap = T.paving(), kerbMap = T.kerb(), shops = T.shops(), dot = T.glowDot();
+  const roadMap = T.road(), paveMap = T.paving(), kerbMap = T.kerb(), shops = T.shops(), hanging = T.hangingBoards(), dot = T.glowDot();
   const mats = {
     road: new THREE.MeshStandardMaterial({ map: roadMap, roughness: 0.95 }),
     pave: new THREE.MeshStandardMaterial({ map: paveMap, roughness: 0.95 }),
     kerb: new THREE.MeshStandardMaterial({ map: kerbMap, roughness: 0.8 }),
     shop: new THREE.MeshStandardMaterial({ map: shops.map, emissiveMap: shops.glow, emissive: '#fff', emissiveIntensity: 0, roughness: 0.7 }),
+    hanging: new THREE.MeshStandardMaterial({ map: hanging, emissiveMap: hanging, emissive: '#fff', emissiveIntensity: 0.2, roughness: 0.6 }),
     halo: new THREE.PointsMaterial({ map: dot, color: '#ffc47a', size: 5, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }),
     pool: new THREE.MeshBasicMaterial({ map: dot, color: '#ffb45e', transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, opacity: 0 }),
     concrete: new THREE.MeshStandardMaterial({ color: '#b9b4aa', roughness: 0.9 }),
@@ -131,6 +132,8 @@ export function makeWorld(scene, renderer) {
       const m = new THREE.Mesh(geos.length > 1 ? mergeGeometries(geos) : geos[0], mat);
       m.castShadow = cast; m.receiveShadow = take; m.userData.own = true; g.add(m); return m;
     };
+    const locals = T.LOCALS[stopAt(Math.floor(seg.i / STREETS_PER_STOP))], boards = [];
+    let next = Math.floor(r() * locals.length), hung = next;
     const span = (a, b) => [(a + b) / 2, b - a]; // distances along the street
     {
       const a = fromEdge ? ROAD_HALF : -start, [c, l] = span(a, L + ROAD_HALF);
@@ -150,7 +153,8 @@ export function makeWorld(scene, renderer) {
       kerb.push(k.rotateY(-side * Math.PI / 2).translate(side * ROAD_HALF, 0.085, -c));
 
       let s = !fromEdge ? -start : wasInner ? FACE + DEPTH + 0.2 : -FACE - DEPTH;
-      let lastShop = -1;
+      let lastShop = -1, lastBoard = -Infinity;
+      const signed = [];
       const stopS = inner ? L - FACE : L + FACE;
       while (s < stopS - 3) {
         let w = 8 + r() * 8;
@@ -169,14 +173,24 @@ export function makeWorld(scene, renderer) {
         }
         const n = Math.max(1, Math.round(w / 4.6));
         for (let i = 0; i < n; i++) {
-          let pick = Math.floor(r() * 12);
-          if (pick === lastShop) pick = (pick + 5) % 12;
+          let pick = Math.floor(r() * T.EVERYDAY);
+          if (pick === lastShop) pick = (pick + 5) % T.EVERYDAY;
+          const known = lastShop < T.EVERYDAY; // a place people know, every other door
+          const ps = s + (i + 0.5) * (w / n);
+          const hang = known && ps - lastBoard > 17 && ps > 8 && ps < L - 12;
+          if (known) pick = locals[(hang ? hung++ : next++) % locals.length]; // boards take turns, so the names keep changing
           lastShop = pick;
           const sw = w / n - 0.15;
           const p = new THREE.PlaneGeometry(sw, 3.5), u = p.attributes.uv;
-          for (let j = 0; j < u.count; j++) u.setXY(j, ((pick % 4) + u.getX(j)) / 4, 1 - (Math.floor(pick / 4) + 1 - u.getY(j)) / 3);
-          const ps = s + (i + 0.5) * (w / n);
+          for (let j = 0; j < u.count; j++) u.setXY(j, ((pick % T.SHOP_COLS) + u.getX(j)) / T.SHOP_COLS, 1 - (Math.floor(pick / T.SHOP_COLS) + 1 - u.getY(j)) / T.SHOP_ROWS);
           front.push(p.rotateY(-side * Math.PI / 2).translate(side * (FACE - 0.06), 1.92, -ps));
+          if (hang) {
+            lastBoard = ps; signed.push(ps);
+            const n = pick - T.EVERYDAY, q = new THREE.PlaneGeometry(3.2, 1.6), v = q.attributes.uv, x = side * (FACE - 1.75);
+            for (let j = 0; j < v.count; j++) v.setXY(j, ((n % T.BOARD_COLS) + v.getX(j)) / T.BOARD_COLS, 1 - (Math.floor(n / T.BOARD_COLS) + 1 - v.getY(j)) / T.BOARD_ROWS);
+            boards.push(q.translate(x, 4.5, -ps + 0.07));
+            stuff.box(3.3, 1.7, 0.1, '#2b2e31', x, 4.5, -ps).box(3.6, 0.08, 0.08, '#2b2e31', side * (FACE - 1.7), 5.42, -ps);
+          }
           if (r() < 0.55) stuff.box(1.15, 0.06, sw, ['#c4452f', '#2f6f9f', '#e1a730', '#3f7d57'][Math.floor(r() * 4)], side * (FACE - 0.6), 2.5, -ps, 0, 0, side * 0.22);
         }
         s += w;
@@ -185,6 +199,7 @@ export function makeWorld(scene, renderer) {
       for (let p = f0 + r() * 5; p < L - 16; p += 8 + r() * 7) {
         const roll = r(), x = side * (ROAD_HALF + 0.75);
         if (seg.metro && roll < 0.55) continue;
+        if (roll < 0.62 && signed.some((b) => b > p - 2 && b < p + 15)) continue; // keep the boards in view
         if (roll < 0.62) put(props.trees[r() < 0.42 ? 0 : 1], x, 0.15, p, r() * 6, 0.85 + r() * 0.4);
         else if (roll < 0.74) put(props.stall, side * (ROAD_HALF + 1.4), 0.17, p, Math.PI / 2);
       }
@@ -210,7 +225,7 @@ export function makeWorld(scene, renderer) {
       const t = new THREE.Mesh(train.geo(), M.gloss); t.userData = { own: true, train: true, a: a + 28, b: b + 61, off: r() * 200 };
       g.add(t);
     }
-    mesh(pave, mats.pave); mesh(kerb, mats.kerb); mesh(front, mats.shop);
+    mesh(pave, mats.pave); mesh(kerb, mats.kerb); mesh(front, mats.shop); mesh(boards, mats.hanging);
     hall.forEach((q, i) => mesh(q, mats.walls[i], true));
     mesh([stuff.geo()], M.paint, true);
     if (bulbs.length) {
@@ -300,7 +315,7 @@ export function makeWorld(scene, renderer) {
     sun.target.position.copy(focus); sun.position.copy(focus).addScaledVector(dir, 80);
     fill.color.copy(look.top).lerp(col.set('#ffffff'), 0.55); fill.intensity = A.fill * 1.45;
     scene.environmentIntensity = 0.5 * (1 - A.night * 0.55);
-    mats.shop.emissiveIntensity = A.night * 0.95;
+    mats.shop.emissiveIntensity = A.night * 0.95; mats.hanging.emissiveIntensity = 0.2 + A.night * 0.6;
     for (const w of mats.walls) w.emissiveIntensity = A.night * A.night * 1.1;
     mats.halo.opacity = A.night * 0.85; mats.pool.opacity = A.night * 0.34;
     mats.road.roughness = 0.95 - 0.62 * A.rain; mats.road.color.setScalar(1 - 0.4 * A.rain);

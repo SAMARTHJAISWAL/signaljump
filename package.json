@@ -2,7 +2,7 @@
   "name": "signaljump",
   "version": "0.1.0",
   "private": true,
-  "description": "A 3D runner through Bengaluru traffic, from Silk Board to Majestic.",
+  "description": "A 3D runner through Bengaluru traffic, from Silk Board to Indiranagar.",
   "type": "module",
   "scripts": {
     "build": "node build.mjs",

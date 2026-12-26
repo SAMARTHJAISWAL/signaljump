@@ -147,7 +147,7 @@ async function openBoard() {
     $('rows').replaceChildren(...top.map((r, i) => {
       const li = document.createElement('li'), n = document.createElement('i'), b = document.createElement('b'), small = document.createElement('small'), s = document.createElement('strong');
       n.textContent = i + 1; b.textContent = r.name; s.textContent = r.score;
-      small.textContent = r.back ? 'Made it to Majestic' : `Got to ${STOPS[r.stop]?.en ?? 'Silk Board'}`;
+      small.textContent = r.back ? 'Made it to Indiranagar' : `Got to ${STOPS[r.stop]?.en ?? 'Silk Board'}`;
       b.append(small); li.append(n, b, s); li.classList.toggle('me', r.me);
       return li;
     }));
